@@ -77,7 +77,11 @@ class Project(TimeStampedModel):
 
 
 class ProjectGallery(models.Model):
-    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="gallery")
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name="gallery",
+    )
     image = models.ImageField(upload_to="projects/gallery/")
     caption_uz = models.CharField(max_length=200, blank=True)
     caption_en = models.CharField(max_length=200, blank=True)
@@ -99,3 +103,102 @@ class ContactMessage(TimeStampedModel):
 
     def __str__(self):
         return f"{self.name} - {self.email}"
+
+
+class Service(models.Model):
+    title_uz = models.CharField(max_length=120)
+    title_en = models.CharField(max_length=120)
+    description_uz = models.TextField()
+    description_en = models.TextField()
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self) -> str:
+        return self.title_uz
+
+
+class Experience(models.Model):
+    role_uz = models.CharField(max_length=150)
+    role_en = models.CharField(max_length=150)
+    company = models.CharField(max_length=150)
+    period = models.CharField(max_length=80)  # Masalan: 2024 — Hozir
+    location_uz = models.CharField(max_length=120, default="O'zbekiston")
+    location_en = models.CharField(max_length=120, default="Uzbekistan")
+    summary_uz = models.TextField()
+    summary_en = models.TextField()
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "-id"]
+
+    def __str__(self) -> str:
+        return f"{self.role_uz} — {self.company}"
+
+
+class Education(models.Model):
+    degree_uz = models.CharField(max_length=180)
+    degree_en = models.CharField(max_length=180)
+    institution_uz = models.CharField(max_length=180)
+    institution_en = models.CharField(max_length=180)
+    period = models.CharField(max_length=80)  # Masalan: 2023 — 2027
+    focus_uz = models.TextField()
+    focus_en = models.TextField()
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "-id"]
+
+    def __str__(self) -> str:
+        return f"{self.degree_uz} — {self.institution_uz}"
+
+
+class SiteContent(models.Model):
+    """Hero'dagi 'Hozirda' bloki, 3 ta metrika va About matnlari (admin'da 1 ta
+    yozuv)."""
+
+    currently_label_uz = models.CharField(max_length=60, default="Hozirda")
+    currently_label_en = models.CharField(max_length=60, default="Currently")
+    location_uz = models.CharField(max_length=80, default="O'ZBEKISTON")
+    location_en = models.CharField(max_length=80, default="UZBEKISTAN")
+    currently_text_uz = models.TextField()
+    currently_text_en = models.TextField()
+
+    # 3 ta metrika (Tez / Toza / Qulay)
+    metric_1_value_uz = models.CharField(max_length=30, default="Tez")
+    metric_1_label_uz = models.CharField(max_length=60, default="Aniq va o'z vaqtida")
+    metric_1_value_en = models.CharField(max_length=30, default="Fast")
+    metric_1_label_en = models.CharField(max_length=60, default="Clear & on time")
+
+    metric_2_value_uz = models.CharField(max_length=30, default="Toza")
+    metric_2_label_uz = models.CharField(max_length=60, default="Tushunarli tuzilma")
+    metric_2_value_en = models.CharField(max_length=30, default="Clean")
+    metric_2_label_en = models.CharField(max_length=60, default="Readable structure")
+
+    metric_3_value_uz = models.CharField(max_length=30, default="Qulay")
+    metric_3_label_uz = models.CharField(max_length=60, default="Foydalanuvchiga mos")
+    metric_3_value_en = models.CharField(max_length=30, default="Simple")
+    metric_3_label_en = models.CharField(max_length=60, default="User-friendly")
+
+    # About bo'limi
+    about_title_uz = models.CharField(max_length=120, default="O'zim haqimda")
+    about_title_en = models.CharField(max_length=120, default="About me")
+    about_lead_uz = models.TextField()
+    about_lead_en = models.TextField()
+    about_body_uz = models.TextField(blank=True)
+    about_body_en = models.TextField(blank=True)
+
+    languages_uz = models.CharField(max_length=120, default="O'zbek, Ingliz")
+    languages_en = models.CharField(max_length=120, default="Uzbek, English")
+    focus_stack = models.CharField(
+        max_length=180, default="Python, Django/DRF, React, TypeScript",
+    )
+
+    class Meta:
+        verbose_name = "Site Content"
+        verbose_name_plural = "Site Content"
+
+    def __str__(self) -> str:
+        return "Sayt matnlari (Hero & About)"

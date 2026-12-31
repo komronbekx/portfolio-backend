@@ -2,13 +2,25 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import ContactMessage, Profile, Project, Skill
+from .models import (
+    ContactMessage,
+    Profile,
+    Project,
+    Skill,
+    Service,
+    Experience,
+    Education, SiteContent,
+)
 from .serializers import (
     ContactMessageSerializer,
     ProfileSerializer,
     ProjectDetailSerializer,
     ProjectListSerializer,
     SkillSerializer,
+    ServiceSerializer,
+    ExperienceSerializer,
+    EducationSerializer,
+    SiteContentSerializer,
 )
 from .utils import get_lang
 
@@ -67,3 +79,28 @@ class ContactCreateView(generics.CreateAPIView):
     def perform_create(self, serializer):
         contact = serializer.save()
         send_contact_telegram_notification(contact)
+
+
+
+class ServiceListView(generics.ListAPIView):
+    queryset = Service.objects.filter(is_active=True)
+    serializer_class = ServiceSerializer
+
+
+class ExperienceListView(generics.ListAPIView):
+    queryset = Experience.objects.all()
+    serializer_class = ExperienceSerializer
+
+
+class EducationListView(generics.ListAPIView):
+    queryset = Education.objects.all()
+    serializer_class = EducationSerializer
+
+
+class SiteContentView(APIView):
+    def get(self, request):
+        obj = SiteContent.objects.first()
+        if not obj:
+            return Response(None)
+        serializer = SiteContentSerializer(obj, context={"request": request})
+        return Response(serializer.data)
